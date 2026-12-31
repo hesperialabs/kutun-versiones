@@ -67,7 +67,7 @@ m = json.load(open(ruta))
 # fichero. Sin tope fijo por fichero, que con una conexión lenta cortaba los
 # grandes: se deja un fichero solo si va a menos de 1 KB/s durante un minuto
 # (y, en cualquier caso, a los 15 minutos).
-UA = "nook-comprobar/1 (+https://github.com/hesperialabs/nook-versiones)"
+UA = "nook-comprobar/1 (+https://github.com/hesperialabs/kutun-versiones)"
 
 def sha(path):
     for intento in range(3):

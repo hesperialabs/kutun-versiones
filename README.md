@@ -17,8 +17,8 @@ app de escritorio no depende de esto: lleva el código dentro.
 ## Comprobar un Nook
 
 ```bash
-git clone https://github.com/hesperialabs/nook-versiones
-cd nook-versiones
+git clone https://github.com/hesperialabs/kutun-versiones
+cd kutun-versiones
 ./comprobar.sh https://nook.kaicorplabs.com
 ```
 
