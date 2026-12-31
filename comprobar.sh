@@ -11,9 +11,11 @@
 #
 # La firma: desde la 0.1.32 la pone la CI de Nook sin clave, y lo que se
 # comprueba es quién firmó (IDENTIDAD, abajo: el fichero de la CI en la
-# etiqueta de esa versión). Hasta la 0.1.31, y si alguna vez la CI no puede,
-# firma quien publica con su clave: cosign.pub. El bundle dice cuál de las
-# dos es.
+# etiqueta de esa versión). El repositorio de Nook cambió de sitio: hasta la
+# 0.1.52 firma KaiCorpLabs/nook y desde la 0.1.53, hesperialabs/kutun; cada
+# versión vale solo con el suyo. Hasta la 0.1.31, y si alguna vez la CI no
+# puede, firma quien publica con su clave: cosign.pub. El bundle dice cuál de
+# las dos es.
 #
 # Hace falta curl y python3; cosign, para la firma (si no está, lo dice y
 # sigue con los hashes).
@@ -29,7 +31,11 @@ M="$AQUI/versiones/$VERSION.json"
 [ -f "$M" ] || { echo "El servidor dice que es la $VERSION, y aquí no hay manifiesto de esa versión (¿git pull?)." >&2; exit 1; }
 echo "$ORIGEN dice que es la $VERSION."
 
-IDENTIDAD="https://github.com/KaiCorpLabs/nook/.github/workflows/docker.yml@refs/tags/v$VERSION"
+case "$VERSION" in
+  0.1.[0-9] | 0.1.[1-4][0-9] | 0.1.5[0-2]) REPO=KaiCorpLabs/nook ;;
+  *) REPO=hesperialabs/kutun ;;
+esac
+IDENTIDAD="https://github.com/$REPO/.github/workflows/docker.yml@refs/tags/v$VERSION"
 EMISOR="https://token.actions.githubusercontent.com"
 if command -v cosign >/dev/null 2>&1 && [ -f "$M.sigstore.json" ]; then
   if python3 -c 'import json,sys; sys.exit(0 if "publicKey" in json.load(open(sys.argv[1]))["verificationMaterial"] else 1)' "$M.sigstore.json"; then
@@ -61,7 +67,7 @@ m = json.load(open(ruta))
 # fichero. Sin tope fijo por fichero, que con una conexión lenta cortaba los
 # grandes: se deja un fichero solo si va a menos de 1 KB/s durante un minuto
 # (y, en cualquier caso, a los 15 minutos).
-UA = "nook-comprobar/1 (+https://github.com/KaiCorpLabs/nook-versiones)"
+UA = "nook-comprobar/1 (+https://github.com/hesperialabs/nook-versiones)"
 
 def sha(path):
     for intento in range(3):

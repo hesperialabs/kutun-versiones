@@ -1,7 +1,8 @@
 # Versiones de Nook
 
 El manifiesto firmado de cada versión publicada de Nook: qué imagen es
-(por digest: `ghcr.io/kaicorplabs/nook` desde la 0.1.29, `ghcr.io/ulzuhan/nook`
+(por digest: `ghcr.io/hesperialabs/kutun` desde la 0.1.53,
+`ghcr.io/kaicorplabs/nook` de la 0.1.29 a la 0.1.52 y `ghcr.io/ulzuhan/nook`
 hasta la 0.1.28), de qué commit sale y el SHA-256 de cada
 fichero de la web que sirve y de nook-agent. Está aquí, fuera de cualquier
 servidor de Nook, para que se pueda comprobar que un Nook sirve lo publicado
@@ -16,7 +17,7 @@ app de escritorio no depende de esto: lleva el código dentro.
 ## Comprobar un Nook
 
 ```bash
-git clone https://github.com/KaiCorpLabs/nook-versiones
+git clone https://github.com/hesperialabs/nook-versiones
 cd nook-versiones
 ./comprobar.sh https://nook.kaicorplabs.com
 ```
@@ -46,26 +47,36 @@ de la ejecución de GitHub Actions que construyó la imagen, y Sigstore da un
 certificado para esa identidad. Se comprueba que sea exactamente
 
 ```text
+https://github.com/hesperialabs/kutun/.github/workflows/docker.yml@refs/tags/v<versión>
+```
+
+con el emisor `https://token.actions.githubusercontent.com`. Así desde la
+0.1.53. Antes el repositorio de Nook era `KaiCorpLabs/nook`, y de la 0.1.32 a la
+0.1.52 la identidad es
+
+```text
 https://github.com/KaiCorpLabs/nook/.github/workflows/docker.yml@refs/tags/v<versión>
 ```
 
-con el emisor `https://token.actions.githubusercontent.com`. Hasta la 0.1.31
-firmaba quien publica, con la clave de `cosign.pub`; la clave sigue de reserva
-por si la CI no puede, y `comprobar.sh` acepta las dos (el bundle dice cuál
-es).
+Cada versión vale solo con la suya: una 0.1.53 o posterior firmada por
+`KaiCorpLabs/nook` no es de Nook. Hasta la 0.1.31 firmaba quien publica, con la
+clave de `cosign.pub`; la clave sigue de reserva por si la CI no puede (así
+salieron de la 0.1.45 a la 0.1.48), y `comprobar.sh` acepta las dos (el bundle
+dice cuál es).
 
 ## Comprobar a mano
 
-Una versión firmada por la CI (desde la 0.1.32):
+Una versión firmada por la CI (de la 0.1.32 a la 0.1.52, menos de la 0.1.45 a la
+0.1.48; desde la 0.1.53, la misma orden con `hesperialabs/kutun` en vez de `KaiCorpLabs/nook`):
 
 ```bash
-cosign verify-blob --bundle versiones/0.1.32.json.sigstore.json \
-  --certificate-identity https://github.com/KaiCorpLabs/nook/.github/workflows/docker.yml@refs/tags/v0.1.32 \
+cosign verify-blob --bundle versiones/0.1.52.json.sigstore.json \
+  --certificate-identity https://github.com/KaiCorpLabs/nook/.github/workflows/docker.yml@refs/tags/v0.1.52 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  versiones/0.1.32.json
+  versiones/0.1.52.json
 ```
 
-Una firmada con la clave (hasta la 0.1.31):
+Una firmada con la clave (hasta la 0.1.31, y de la 0.1.45 a la 0.1.48):
 
 ```bash
 cosign verify-blob --key cosign.pub \
@@ -74,12 +85,13 @@ cosign verify-blob --key cosign.pub \
 
 La firma de la imagen va en el registro, junto a ella (de momento el paquete
 es privado: hace falta acceso a él para comprobarla). Con las mismas
-opciones, o `--key cosign.pub` hasta la 0.1.31:
+opciones, o `--key cosign.pub` en las firmadas con la clave. Hasta la 0.1.52, con la
+identidad de `KaiCorpLabs/nook` y la imagen que dice el manifiesto:
 
 ```bash
-cosign verify --certificate-identity https://github.com/KaiCorpLabs/nook/.github/workflows/docker.yml@refs/tags/v<versión> \
+cosign verify --certificate-identity https://github.com/hesperialabs/kutun/.github/workflows/docker.yml@refs/tags/v<versión> \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ghcr.io/kaicorplabs/nook@sha256:<digest del manifiesto>   # hasta la 0.1.28, ghcr.io/ulzuhan/nook
+  ghcr.io/hesperialabs/kutun@sha256:<digest del manifiesto>
 ```
 
 Los ficheros de la web, uno a uno: `curl -s https://<Nook>/<ruta> | shasum -a 256`
