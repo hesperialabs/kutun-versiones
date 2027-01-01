@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Comprueba que un Nook sirve la versión publicada, fichero a fichero.
+# Comprueba que un Kutun (antes Nook) sirve la versión publicada, fichero a fichero.
 #
 #   ./comprobar.sh https://nook.ejemplo.org
 #
@@ -9,10 +9,10 @@
 # web y nook-agent para compararlo con el SHA-256 del manifiesto. Sale con 0
 # si todo casa y con 1 si algo no (o no se pudo bajar).
 #
-# La firma: desde la 0.1.32 la pone la CI de Nook sin clave, y lo que se
+# La firma: desde la 0.1.32 la pone la CI de Kutun sin clave, y lo que se
 # comprueba es quién firmó (IDENTIDAD, abajo: el fichero de la CI en la
-# etiqueta de esa versión). El repositorio de Nook cambió de sitio: hasta la
-# 0.1.52 firma KaiCorpLabs/nook y desde la 0.1.53, hesperialabs/kutun; cada
+# etiqueta de esa versión). El repositorio cambió de sitio: hasta la
+# 0.1.52 firma KaiCorpLabs/nook y desde la 0.2.0, hesperialabs/kutun; cada
 # versión vale solo con el suyo. Hasta la 0.1.31, y si alguna vez la CI no
 # puede, firma quien publica con su clave: cosign.pub. El bundle dice cuál de
 # las dos es.
